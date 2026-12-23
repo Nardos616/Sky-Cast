@@ -1,27 +1,3 @@
-/**
- * SkyCast - UI Module (js/ui.js)
- * =============================================================================
- * Handles all DOM manipulation, rendering, and visual state management:
- * - Current weather hero display
- * - Weather metrics details grid
- * - 24-hour hourly forecast cards
- * - 5-day daily forecast list with visual range bars
- * - Dynamic condition-based atmospheric background glow
- * - Loading spinners, skeleton shimmers, and error alert toasts
- * - Recent searches chips and popular cities shortcuts
- * - Unit toggle (°C / °F) and Theme toggle (Dark / Light)
- * - API Key configuration modal
- *
- * KEY JAVASCRIPT CONCEPTS PRACTICED:
- * 1. DOM Selection: `document.getElementById()`, `document.querySelector()`
- * 2. Element Creation: `document.createElement()`, `appendChild()`
- * 3. Dynamic Templating: Template literals (`` `...` ``) for HTML generation
- * 4. Text and HTML: `element.textContent` (safe against XSS) vs `element.innerHTML`
- * 5. Class Manipulation: `classList.add()`, `classList.remove()`, `classList.toggle()`
- * 6. Date & Time Math: Computing UTC offset and city-local time
- * 7. Array Transformations: `.filter()`, `.map()`, `.forEach()`, `.reduce()`
- */
-
 const WeatherUI = {
   // Cache DOM element references for fast repeated access
   elements: {
@@ -101,18 +77,12 @@ const WeatherUI = {
     apiKeyTestFeedback: document.getElementById('apiKeyTestFeedback')
   },
 
-  /**
-   * Initialize UI elements and live header clock
-   */
   init() {
     this.updateHeaderDate();
     // Update live clock every minute
     setInterval(() => this.updateHeaderDate(), 60000);
   },
 
-  /**
-   * Update header with today's formatted date
-   */
   updateHeaderDate() {
     if (!this.elements.currentDateEl) return;
     const now = new Date();
@@ -126,13 +96,6 @@ const WeatherUI = {
     this.elements.currentDateEl.textContent = now.toLocaleDateString('en-US', options);
   },
 
-  /**
-   * Calculate and format the local time of the searched city
-   * using the OpenWeatherMap timezone offset (in seconds from UTC).
-   *
-   * @param {number} timezoneOffsetSeconds - Seconds shifted from UTC
-   * @returns {{ formattedTime: string, formattedDate: string }}
-   */
   getCityLocalDateTime(timezoneOffsetSeconds = 0) {
     // Current UTC timestamp in milliseconds plus city offset
     const cityNowMs = Date.now() + (timezoneOffsetSeconds * 1000);
@@ -157,13 +120,6 @@ const WeatherUI = {
     };
   },
 
-  /**
-   * Format UNIX timestamp to 12-hour time string in city's local time
-   *
-   * @param {number} unixTimestamp - UNIX seconds
-   * @param {number} timezoneOffsetSeconds - City timezone offset
-   * @returns {string} - e.g. "06:45 AM"
-   */
   formatUnixTime(unixTimestamp, timezoneOffsetSeconds = 0) {
     if (!unixTimestamp) return '--:--';
     // Shift timestamp by city timezone offset, then render in UTC
@@ -177,13 +133,6 @@ const WeatherUI = {
     });
   },
 
-  /**
-   * Map OpenWeatherMap icon codes and condition text to our crisp SVG icons
-   *
-   * @param {string} iconCode - e.g. '01d', '02n', '10d', '11d'
-   * @param {string} condition - e.g. 'Rain', 'Clear', 'Clouds'
-   * @returns {string} - HTML string containing SVG or SVG image reference
-   */
   getWeatherIconSvg(iconCode = '01d', condition = '') {
     if (!iconCode || typeof iconCode !== 'string') iconCode = '01d';
     const isNight = iconCode.endsWith('n');
@@ -222,11 +171,6 @@ const WeatherUI = {
     }
   },
 
-  /**
-   * Convert degrees (0-360) into standard compass direction
-   * @param {number} deg
-   * @returns {string} - e.g. "NE", "SSW"
-   */
   getWindDirection(deg) {
     if (deg === undefined || deg === null) return 'N/A';
     const directions = ['N', 'NNE', 'NE', 'ENE', 'E', 'ESE', 'SE', 'SSE', 'S', 'SSW', 'SW', 'WSW', 'W', 'WNW', 'NW', 'NNW'];
@@ -234,11 +178,6 @@ const WeatherUI = {
     return directions[index];
   },
 
-  /**
-   * Update the dynamic background gradient based on weather condition
-   * @param {string} weatherMain - e.g. 'Clear', 'Clouds', 'Rain', 'Snow', 'Thunderstorm'
-   * @param {boolean} isNight
-   */
   updateAtmosphericBackground(weatherMain = 'Clear', isNight = false) {
     const root = document.documentElement;
     const condition = weatherMain.toLowerCase();
@@ -261,12 +200,6 @@ const WeatherUI = {
     }
   },
 
-  /**
-   * Display Current Weather section
-   *
-   * @param {Object} data - Parsed response from `/weather` endpoint
-   * @param {string} unit - 'metric' or 'imperial'
-   */
   displayCurrentWeather(data, unit = 'metric') {
     if (!data) return;
 
@@ -319,12 +252,6 @@ const WeatherUI = {
     this.elements.weatherDashboard.classList.remove('hidden');
   },
 
-  /**
-   * Display Weather Details Grid (Cards for Humidity, Wind, Pressure, etc.)
-   *
-   * @param {Object} data - Current weather data
-   * @param {string} unit - 'metric' or 'imperial'
-   */
   displayWeatherDetails(data, unit = 'metric') {
     if (!data || !data.main) return;
 
@@ -379,12 +306,6 @@ const WeatherUI = {
     this.elements.sunsetVal.textContent = sunsetStr;
   },
 
-  /**
-   * Render upcoming hourly weather cards (Up to 72 hours in 3-hour increments)
-   *
-   * @param {Object} forecastData - Parsed forecast response
-   * @param {string} unit - 'metric' or 'imperial'
-   */
   displayHourlyForecast(forecastData, unit = 'metric') {
     if (!forecastData || !forecastData.list) return;
 
@@ -452,9 +373,6 @@ const WeatherUI = {
     }, 60);
   },
 
-  /**
-   * Update disabled/active state of hourly scroll arrow buttons
-   */
   updateHourlyScrollButtons() {
     const { scrollLeftHourlyBtn, scrollRightHourlyBtn, hourlyList } = this.elements;
     if (!hourlyList || !scrollLeftHourlyBtn || !scrollRightHourlyBtn) return;
@@ -466,22 +384,12 @@ const WeatherUI = {
     scrollRightHourlyBtn.disabled = currentScroll >= maxScroll - 5 || maxScroll <= 0;
   },
 
-  /**
-   * Render daily 5-day forecast cards
-   * Aggregates the 40 three-hour forecast points into daily summaries
-   *
-   * @param {Object} forecastData - Parsed forecast response
-   * @param {string} unit - 'metric' or 'imperial'
-   */
   displayFiveDayForecast(forecastData, unit = 'metric') {
     if (!forecastData || !forecastData.list) return;
 
     const unitSymbol = unit === 'imperial' ? '°F' : '°C';
     const cityOffset = forecastData.city?.timezone || 0;
 
-    /**
-     * Group forecast items by local calendar day (YYYY-MM-DD)
-     */
     const daysMap = new Map();
 
     forecastData.list.forEach(item => {
@@ -578,13 +486,6 @@ const WeatherUI = {
     });
   },
 
-  /**
-   * Render recent search history chips
-   *
-   * @param {Array<string>} cities - List of city names
-   * @param {Function} onSelectCity - Callback when clicking a chip
-   * @param {Function} onRemoveCity - Callback when clicking the 'x' button
-   */
   renderRecentSearches(cities = [], onSelectCity, onRemoveCity) {
     if (!this.elements.recentChipsList) return;
 
@@ -621,10 +522,6 @@ const WeatherUI = {
     });
   },
 
-  /**
-   * Show loading state
-   * @param {string} message - Status text to display
-   */
   showLoading(message = 'Fetching weather information...') {
     if (this.elements.loadingOverlay) {
       this.elements.loadingMessage.textContent = message;
@@ -636,9 +533,6 @@ const WeatherUI = {
     }
   },
 
-  /**
-   * Hide loading state
-   */
   hideLoading() {
     if (this.elements.loadingOverlay) {
       this.elements.loadingOverlay.classList.add('hidden');
@@ -649,10 +543,6 @@ const WeatherUI = {
     }
   },
 
-  /**
-   * Display a floating error alert toast
-   * @param {string} message - Error description
-   */
   showError(message) {
     if (!this.elements.alertToast || !this.elements.alertMessage) return;
 
@@ -666,9 +556,6 @@ const WeatherUI = {
     }, 6500);
   },
 
-  /**
-   * Dismiss the error toast
-   */
   clearError() {
     if (this.elements.alertToast) {
       this.elements.alertToast.classList.add('hidden');
@@ -679,10 +566,6 @@ const WeatherUI = {
     }
   },
 
-  /**
-   * Display or hide the missing API Key warning banner
-   * @param {boolean} show
-   */
   toggleApiKeyBanner(show) {
     if (this.elements.apiKeyBanner) {
       if (show) {
@@ -702,10 +585,6 @@ const WeatherUI = {
     }
   },
 
-  /**
-   * Update Temperature Unit toggle button UI
-   * @param {string} unit - 'metric' or 'imperial'
-   */
   updateUnitToggleUI(unit) {
     if (!this.elements.unitToggleBtn) return;
     const isCelsius = unit === 'metric';
@@ -720,10 +599,6 @@ const WeatherUI = {
     this.elements.unitToggleBtn.setAttribute('aria-label', `Switch to ${isCelsius ? 'Fahrenheit' : 'Celsius'}`);
   },
 
-  /**
-   * Update Theme toggle UI (Dark / Light)
-   * @param {string} theme - 'dark' or 'light'
-   */
   updateThemeUI(theme) {
     document.documentElement.setAttribute('data-theme', theme);
     if (!this.elements.themeToggleBtn) return;
@@ -744,9 +619,6 @@ const WeatherUI = {
     }
   },
 
-  /**
-   * Show API Key Modal dialog
-   */
   showApiKeyModal() {
     if (!this.elements.apiKeyModal) return;
     const currentKey = window.WeatherAPI?.getApiKey() || '';
@@ -760,9 +632,6 @@ const WeatherUI = {
     this.elements.apiKeyModal.classList.remove('hidden');
   },
 
-  /**
-   * Hide API Key Modal dialog
-   */
   hideApiKeyModal() {
     if (this.elements.apiKeyModal) {
       this.elements.apiKeyModal.classList.add('hidden');
