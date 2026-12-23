@@ -9,37 +9,30 @@
   <meta name="description"
     content="SkyCast is a modern, responsive weather forecast web application built with HTML5, CSS3, and Vanilla JavaScript." />
 
-  <!-- Google Fonts: Inter & Poppins for modern typography -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
     href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Poppins:wght@400;500;600;700;800&display=swap"
     rel="stylesheet" />
 
-  <!-- Application Stylesheet -->
   <link rel="stylesheet" href="css/style.css" />
 
-  <!-- Favicon icon -->
   <link rel="icon" type="image/svg+xml" href="assets/icons/clear-day.svg" />
 </head>
 
 <body>
-  <!-- Atmospheric Dynamic Background Glows -->
+
   <div class="ambient-glow glow-1"></div>
   <div class="ambient-glow glow-2"></div>
   <div class="ambient-glow glow-3"></div>
 
-  <!-- Main Container -->
   <div class="app-layout">
 
-    <!-- =====================================================================
-         A. NAVIGATION BAR
-         ===================================================================== -->
     <header class="app-header glass-card">
       <div class="header-left">
         <a href="#" class="brand-logo" aria-label="SkyCast Home">
           <div class="logo-icon-wrap">
-            <!-- Animated sun/cloud SVG logo -->
+
             <svg class="brand-svg" viewBox="0 0 36 36" width="32" height="32" fill="none">
               <circle cx="15" cy="15" r="7" fill="#F59E0B" />
               <path d="M28 26H13a6 6 0 0 1-1-11.9 9 9 0 0 1 17-2.6A5.5 5.5 0 0 1 28 26z" fill="#E2E8F0" />
@@ -53,7 +46,7 @@
       </div>
 
       <div class="header-center">
-        <!-- Live Current Date Display -->
+
         <div class="date-display">
           <svg class="nav-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor"
             stroke-width="2">
@@ -67,7 +60,7 @@
       </div>
 
       <div class="header-right">
-        <!-- Temperature Unit Toggle: Celsius / Fahrenheit -->
+
         <button id="unitToggleBtn" class="nav-btn unit-toggle" type="button" aria-label="Toggle Celsius or Fahrenheit"
           title="Switch temperature unit">
           <span class="unit-option unit-c active">°C</span>
@@ -75,10 +68,9 @@
           <span class="unit-option unit-f">°F</span>
         </button>
 
-        <!-- Theme Toggle: Dark / Light Mode -->
         <button id="themeToggleBtn" class="nav-btn icon-btn" type="button" aria-label="Toggle Dark or Light theme"
           title="Toggle theme">
-          <!-- Sun Icon (visible in dark mode) -->
+
           <svg class="icon-sun" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor"
             stroke-width="2">
             <circle cx="12" cy="12" r="5" />
@@ -91,14 +83,13 @@
             <line x1="4.22" y1="19.78" x2="5.64" y2="18.36" />
             <line x1="18.36" y1="5.64" x2="19.78" y2="4.22" />
           </svg>
-          <!-- Moon Icon (visible in light mode) -->
+
           <svg class="icon-moon hidden" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor"
             stroke-width="2">
             <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
           </svg>
         </button>
 
-        <!-- Refresh Button -->
         <button id="refreshBtn" class="nav-btn icon-btn" type="button" aria-label="Refresh weather data"
           title="Refresh weather">
           <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
@@ -106,7 +97,6 @@
             <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10" />
           </svg>
         </button>
-
 
         <button id="settingsBtn" class="nav-btn icon-btn settings-btn" type="button" aria-label="Configure API Key"
           title="API Key Settings">
@@ -120,7 +110,6 @@
       </div>
     </header>
 
-    <!-- Missing API Key Notice Banner -->
     <div id="apiKeyBanner" class="api-key-banner glass-card hidden">
       <div class="banner-content">
         <div class="banner-icon">
@@ -142,7 +131,6 @@
       </div>
     </div>
 
-    <!-- Floating Error Alert Toast -->
     <div id="alertToast" class="alert-toast glass-card hidden" role="alert">
       <div class="alert-icon">
         <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#EF4444" stroke-width="2">
@@ -155,33 +143,27 @@
       <button id="alertCloseBtn" class="alert-close" type="button" aria-label="Close notification">&times;</button>
     </div>
 
-    <!-- =====================================================================
-         B. SEARCH SECTION
-         ===================================================================== -->
     <section class="search-section">
       <form id="searchForm" class="search-form glass-card" autocomplete="off">
         <div class="search-input-wrapper">
-          <!-- Search Icon -->
+
           <svg class="search-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor"
             stroke-width="2">
             <circle cx="11" cy="11" r="8" />
             <line x1="21" y1="21" x2="16.65" y2="16.65" />
           </svg>
 
-          <!-- Input Field -->
           <input type="text" id="cityInput" class="city-input"
             placeholder="Search city worldwide (e.g., Tokyo, Paris, New York)..." aria-label="Search city name"
             spellcheck="false" />
 
-          <!-- Clear Button -->
           <button id="clearInputBtn" class="clear-btn hidden" type="button" aria-label="Clear search input">
             &times;
           </button>
         </div>
 
-        <!-- Action Buttons -->
         <div class="search-actions">
-          <!-- Current Location Button -->
+
           <button id="locateBtn" class="btn btn-ghost locate-btn" type="button" title="Use current location via GPS">
             <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
               <circle cx="12" cy="12" r="3" />
@@ -191,7 +173,6 @@
             <span class="btn-text">My Location</span>
           </button>
 
-          <!-- Search Submit Button -->
           <button id="searchBtn" class="btn btn-primary search-submit-btn" type="submit">
             <span class="btn-spinner"></span>
             <span class="btn-text">Search</span>
@@ -199,7 +180,6 @@
         </div>
       </form>
 
-      <!-- Popular Quick Search Cities -->
       <div class="popular-cities-bar">
         <span class="chips-label">Popular:</span>
         <div id="popularChipsList" class="chips-row">
@@ -212,26 +192,19 @@
         </div>
       </div>
 
-      <!-- Recent Searches Chips -->
       <div id="recentSearchesContainer" class="recent-searches-bar hidden">
         <span class="chips-label">Recent:</span>
         <div id="recentChipsList" class="chips-row">
-          <!-- Dynamically populated via storage.js & ui.js -->
+
         </div>
       </div>
     </section>
 
-    <!-- =====================================================================
-         LOADING OVERLAY
-         ===================================================================== -->
     <div id="loadingOverlay" class="loading-overlay glass-card hidden">
       <div class="spinner-pulse"></div>
       <p id="loadingMessage" class="loading-text">Fetching weather information...</p>
     </div>
 
-    <!-- =====================================================================
-         EMPTY / WELCOME STATE (Displayed Before Searching)
-         ===================================================================== -->
     <section id="welcomeState" class="welcome-section glass-card">
       <div class="welcome-illustration">
         <img src="assets/icons/partly-cloudy.svg" alt="Welcome to SkyCast" width="120" height="120" />
@@ -261,12 +234,8 @@
       </div>
     </section>
 
-    <!-- =====================================================================
-         WEATHER DASHBOARD (Rendered with real data)
-         ===================================================================== -->
     <main id="weatherDashboard" class="weather-dashboard hidden">
 
-      <!-- Top Row: Hero Current Weather Card -->
       <section class="current-weather-hero glass-card">
         <div class="hero-header">
           <div class="city-location-wrap">
@@ -317,7 +286,6 @@
         </div>
       </section>
 
-      <!-- Second Row: Weather Details (7 Metric Cards) -->
       <section class="weather-details-section">
         <h3 class="section-title">
           <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
@@ -329,7 +297,7 @@
         </h3>
 
         <div class="details-grid">
-          <!-- Card 1: Humidity -->
+
           <div class="detail-card glass-card">
             <div class="detail-card-header">
               <span class="detail-name">Humidity</span>
@@ -339,7 +307,6 @@
             <div id="humidityDesc" class="detail-desc">Comfortable</div>
           </div>
 
-          <!-- Card 2: Wind Speed & Direction -->
           <div class="detail-card glass-card">
             <div class="detail-card-header">
               <span class="detail-name">Wind Speed</span>
@@ -349,7 +316,6 @@
             <div id="windDir" class="detail-desc">Direction: NE (45°)</div>
           </div>
 
-          <!-- Card 3: Atmospheric Pressure -->
           <div class="detail-card glass-card">
             <div class="detail-card-header">
               <span class="detail-name">Pressure</span>
@@ -359,7 +325,6 @@
             <div id="pressureDesc" class="detail-desc">Normal Pressure</div>
           </div>
 
-          <!-- Card 4: Visibility -->
           <div class="detail-card glass-card">
             <div class="detail-card-header">
               <span class="detail-name">Visibility</span>
@@ -369,7 +334,6 @@
             <div id="visibilityDesc" class="detail-desc">Clear Visibility</div>
           </div>
 
-          <!-- Card 5: Cloud Coverage -->
           <div class="detail-card glass-card">
             <div class="detail-card-header">
               <span class="detail-name">Cloud Cover</span>
@@ -381,7 +345,6 @@
             </div>
           </div>
 
-          <!-- Card 6: Sunrise -->
           <div class="detail-card glass-card">
             <div class="detail-card-header">
               <span class="detail-name">Sunrise</span>
@@ -391,7 +354,6 @@
             <div class="detail-desc">Dawn at location</div>
           </div>
 
-          <!-- Card 7: Sunset -->
           <div class="detail-card glass-card">
             <div class="detail-card-header">
               <span class="detail-name">Sunset</span>
@@ -403,7 +365,6 @@
         </div>
       </section>
 
-      <!-- Third Row: Hourly Forecast -->
       <section class="hourly-forecast-section">
         <div class="section-header-row">
           <h3 class="section-title">
@@ -425,11 +386,10 @@
         </div>
 
         <div id="hourlyList" class="hourly-list">
-          <!-- Dynamically populated via ui.js -->
+
         </div>
       </section>
 
-      <!-- Fourth Row: 5-Day Forecast -->
       <section class="five-day-section">
         <h3 class="section-title">
           <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
@@ -442,13 +402,12 @@
         </h3>
 
         <div id="fiveDayList" class="five-day-list">
-          <!-- Dynamically populated via ui.js -->
+
         </div>
       </section>
 
     </main>
 
-    <!-- Footer -->
     <footer class="app-footer">
       <div class="footer-content">
         <p>Built with Vanilla JavaScript, HTML5 &amp; CSS3 &bull; Powered by <a href="https://openweathermap.org/"
@@ -457,11 +416,8 @@
       </div>
     </footer>
 
-  </div> <!-- End .app-layout -->
+  </div> 
 
-  <!-- =====================================================================
-       API KEY CONFIGURATION MODAL
-       ===================================================================== -->
   <div id="apiKeyModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
     <div class="modal-card glass-card">
       <div class="modal-header">
@@ -518,9 +474,6 @@
     </div>
   </div>
 
-  <!-- =====================================================================
-       SCRIPTS (Separated by concerns)
-       ===================================================================== -->
   <script src="js/config.js"></script>
   <script src="js/storage.js"></script>
   <script src="js/api.js"></script>
