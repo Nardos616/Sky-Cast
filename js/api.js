@@ -1,29 +1,5 @@
-/**
- * SkyCast - API Module (js/api.js)
- * =============================================================================
- * Handles all weather data fetching and HTTP communication:
- * 1. OpenWeatherMap API (Current Weather & 5-Day / 3-Hour Forecast)
- * 2. Open-Meteo Public Weather API (Instant, 100% Free Live Global Weather with zero key required)
- * 3. Smart Fallback: Automatically falls back to live public data if OpenWeatherMap
- *    key is pending activation (HTTP 401), missing, or experiencing downtime.
- *
- * KEY JAVASCRIPT CONCEPTS PRACTICED:
- * - Fetch API: `fetch(url)` sending asynchronous GET requests
- * - Promises & `Promise.all`: Concurrently executing multiple requests
- * - Async / Await: Clean, non-blocking asynchronous flow
- * - HTTP Response Handling: Checking `response.ok` and parsing `response.json()`
- * - Data Transformation: Normalizing disparate API schemas into a unified model
- * - Error Handling: Graceful try...catch recovery and clear error messages
- */
-
 const WeatherAPI = {
-  /**
-   * Helper to retrieve the active OpenWeatherMap API key.
-   * Priority:
-   *  1. Custom API key stored in localStorage by the user via UI settings
-   *  2. Active key in `CONFIG.API_KEY`
-   * @returns {string|null}
-   */
+
   getApiKey() {
     const customKey = window.WeatherStorage?.loadCustomApiKey();
     if (customKey && customKey.trim()) {
@@ -38,27 +14,14 @@ const WeatherAPI = {
     return null;
   },
 
-  /**
-   * Check whether an OpenWeatherMap API key has been configured
-   * @returns {boolean}
-   */
   hasApiKey() {
     return Boolean(this.getApiKey());
   },
 
-  /**
-   * Get active provider preference: 'auto' | 'openweathermap' | 'openmeteo'
-   * @returns {string}
-   */
   getProvider() {
     return window.WeatherStorage?.loadProvider() || 'auto';
   },
 
-  /**
-   * Helper to handle OpenWeatherMap HTTP errors and convert them to user-friendly messages
-   * @param {Response} response
-   * @param {string} entity
-   */
   async handleResponseError(response, entity = 'City') {
     let errorMessage = `HTTP error! status: ${response.status}`;
 
@@ -85,13 +48,6 @@ const WeatherAPI = {
     }
   },
 
-  /* ===========================================================================
-     OPENWEATHERMAP ENDPOINTS
-     =========================================================================== */
-
-  /**
-   * Fetch current weather from OpenWeatherMap by city name
-   */
   async fetchCurrentWeather(city, unit = 'metric') {
     const apiKey = this.getApiKey();
     if (!apiKey) {
@@ -115,9 +71,6 @@ const WeatherAPI = {
     }
   },
 
-  /**
-   * Fetch 5-day / 3-hour forecast from OpenWeatherMap by city name
-   */
   async fetchForecast(city, unit = 'metric') {
     const apiKey = this.getApiKey();
     if (!apiKey) {
@@ -141,9 +94,6 @@ const WeatherAPI = {
     }
   },
 
-  /**
-   * Fetch current weather from OpenWeatherMap by coordinates
-   */
   async fetchCurrentWeatherByCoords(lat, lon, unit = 'metric') {
     const apiKey = this.getApiKey();
     if (!apiKey) throw new Error('Missing OpenWeatherMap API key.');
@@ -156,9 +106,6 @@ const WeatherAPI = {
     return await response.json();
   },
 
-  /**
-   * Fetch forecast from OpenWeatherMap by coordinates
-   */
   async fetchForecastByCoords(lat, lon, unit = 'metric') {
     const apiKey = this.getApiKey();
     if (!apiKey) throw new Error('Missing OpenWeatherMap API key.');
@@ -171,13 +118,6 @@ const WeatherAPI = {
         return await response.json();
       },
 
-      /* ===========================================================================
-         OPEN-METEO PUBLIC WEATHER ENDPOINTS (Instant Free Live Weather)
-         =========================================================================== */
-
-      /**
-       * Map WMO Weather Interpretation Codes (0-99) to OpenWeatherMap Condition Schema
-       */
       mapWmoToWeather(code, isDay = 1) {
         const isNight = isDay === 0;
         switch (code) {
@@ -230,10 +170,6 @@ const WeatherAPI = {
         }
       },
 
-  /**
-   * Search real-time live weather using Open-Meteo Public API
-   * Transforms response into the standard schema used by ui.js
-   */
   async searchOpenMeteoByCity(city, unit = 'metric') {
         // 1. Geocoding request to find latitude and longitude of city
         const geoUrl = `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(city)}&count=1&language=en&format=json`;
@@ -249,9 +185,6 @@ const WeatherAPI = {
         return await this.searchOpenMeteoByCoords(place.latitude, place.longitude, unit, place.name, place.country_code);
       },
 
-  /**
-   * Fetch weather data from Open-Meteo by coordinates
-   */
   async searchOpenMeteoByCoords(lat, lon, unit = 'metric', cityName = 'Current Location', countryCode = '') {
     // If name is default, attempt lightweight client-side reverse geocode
     if (cityName === 'Current Location') {
@@ -353,13 +286,6 @@ const WeatherAPI = {
         return { current: currentData, forecast: forecastData };
       },
 
-  /* ===========================================================================
-     SMART ORCHESTRATION (OpenWeatherMap + Seamless Public Fallback)
-     =========================================================================== */
-
-  /**
-   * Search weather by city name
-   */
   async searchWeather(city, unit = 'metric') {
         const provider = this.getProvider();
 
@@ -399,9 +325,6 @@ const WeatherAPI = {
         }
       },
 
-  /**
-   * Search weather by coordinates
-   */
   async searchWeatherByCoords(lat, lon, unit = 'metric') {
         const provider = this.getProvider();
 
@@ -435,11 +358,6 @@ const WeatherAPI = {
         }
       },
 
-  /**
-   * Test an API key to verify whether it works with OpenWeatherMap
-   * @param {string} apiKey - 32-character key to test
-   * @returns {Promise<{ valid: boolean, status: number, message: string }>}
-   */
   async validateApiKey(apiKey) {
         if (!apiKey || apiKey.length < 16) {
           return { valid: false, status: 400, message: 'Please enter a valid key (32 characters).' };
