@@ -188,12 +188,16 @@ const WeatherUI = {
     if (!iconCode || typeof iconCode !== 'string') iconCode = '01d';
     const isNight = iconCode.endsWith('n');
     const code = iconCode.substring(0, 2);
+    const cond = (condition || '').toLowerCase();
 
     switch (code) {
       case '01': // Clear sky
         return isNight ? 'assets/icons/clear-night.svg' : 'assets/icons/clear-day.svg';
-      case '02': // Few clouds
-        return isNight ? 'assets/icons/partly-cloudy.svg' : 'assets/icons/partly-cloudy.svg';
+      case '02': // Few / partly clouds
+        if (isNight) {
+          return cond.includes('clear') ? 'assets/icons/clear-night.svg' : 'assets/icons/cloudy.svg';
+        }
+        return 'assets/icons/partly-cloudy.svg';
       case '03': // Scattered clouds
       case '04': // Broken / Overcast
         return 'assets/icons/cloudy.svg';
@@ -207,7 +211,13 @@ const WeatherUI = {
       case '50': // Mist / Fog / Haze
         return 'assets/icons/mist.svg';
       default:
-        // Fallback to OpenWeatherMap 4x high-res PNG if custom SVG is unmapped
+        // Fallback by condition text before external PNG
+        if (cond.includes('thunder') || cond.includes('storm')) return 'assets/icons/thunderstorm.svg';
+        if (cond.includes('rain') || cond.includes('drizzle')) return 'assets/icons/rain.svg';
+        if (cond.includes('snow')) return 'assets/icons/snow.svg';
+        if (cond.includes('mist') || cond.includes('fog') || cond.includes('haze')) return 'assets/icons/mist.svg';
+        if (cond.includes('cloud')) return 'assets/icons/cloudy.svg';
+        if (cond.includes('clear')) return isNight ? 'assets/icons/clear-night.svg' : 'assets/icons/clear-day.svg';
         return `https://openweathermap.org/img/wn/${iconCode}@4x.png`;
     }
   },
