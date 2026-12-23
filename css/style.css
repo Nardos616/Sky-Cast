@@ -1,25 +1,10 @@
-/**
- * SkyCast - Modern Weather Application Stylesheet (css/style.css)
- * =============================================================================
- * Features:
- * - CSS Variables for Dark Navy & Light Sky theme switching
- * - Weather condition dynamic ambient color glows
- * - High-end Glassmorphism cards with backdrop-filter
- * - Responsive layout using CSS Grid and Flexbox
- * - Mobile-first responsive breakpoints for phone, tablet, and desktop
- * - Fluid typography using Inter and Poppins
- * - Smooth CSS transitions and keyframe animations
- */
 
-/* -----------------------------------------------------------------------------
-   1. CSS VARIABLES & THEME TOKENS
-   ----------------------------------------------------------------------------- */
+
 :root {
-  /* Typography */
+
   --font-body: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   --font-heading: 'Poppins', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
 
-  /* Accent Colors */
   --color-primary: #38bdf8;
   --color-primary-hover: #0ea5e9;
   --color-primary-glow: rgba(56, 189, 248, 0.25);
@@ -29,7 +14,6 @@
   --color-accent-rose: #f43f5e;
   --color-accent-purple: #a855f7;
 
-  /* Dark Theme Tokens (Default) */
   --bg-app: #080d1a;
   --bg-gradient: radial-gradient(circle at 15% 15%, #111b33 0%, #090e1d 50%, #050811 100%);
   --card-bg: rgba(22, 30, 52, 0.55);
@@ -61,7 +45,6 @@
   --temp-bar-grad: linear-gradient(90deg, #38bdf8 0%, #a855f7 50%, #f97316 100%);
 }
 
-/* Light Theme Overrides */
 [data-theme="light"] {
   --bg-app: #f1f5f9;
   --bg-gradient: radial-gradient(circle at 20% 20%, #e0e7ff 0%, #f1f5f9 60%, #e2e8f0 100%);
@@ -93,7 +76,6 @@
   --temp-bar-bg: rgba(0, 0, 0, 0.08);
 }
 
-/* Atmospheric Weather-Aware Color Adjustments */
 [data-weather-state="clear-day"] {
   --ambient-1: rgba(245, 158, 11, 0.2);
   --ambient-2: rgba(249, 115, 22, 0.15);
@@ -115,9 +97,6 @@
   --ambient-2: rgba(148, 163, 184, 0.15);
 }
 
-/* -----------------------------------------------------------------------------
-   2. GLOBAL RESET & BASE STYLES
-   ----------------------------------------------------------------------------- */
 *, *::before, *::after {
   box-sizing: border-box;
   margin: 0;
@@ -137,7 +116,6 @@ html, body {
   -moz-osx-font-smoothing: grayscale;
 }
 
-/* Ambient glow orbs in background */
 .ambient-glow {
   position: fixed;
   border-radius: 50%;
@@ -171,7 +149,6 @@ html, body {
   background: var(--ambient-3);
 }
 
-/* Glassmorphism Card Utility */
 .glass-card {
   background: var(--card-bg);
   backdrop-filter: blur(18px) saturate(180%);
@@ -186,7 +163,6 @@ html, body {
   border-color: var(--card-border-hover);
 }
 
-/* Layout Wrapper */
 .app-layout {
   position: relative;
   z-index: 1;
@@ -199,14 +175,10 @@ html, body {
   min-height: 100vh;
 }
 
-/* Helper hidden class */
 .hidden {
   display: none !important;
 }
 
-/* -----------------------------------------------------------------------------
-   3. NAVIGATION BAR
-   ----------------------------------------------------------------------------- */
 .app-header {
   display: flex;
   align-items: center;
@@ -292,7 +264,6 @@ html, body {
   gap: 0.5rem;
 }
 
-/* Nav Buttons */
 .nav-btn {
   background: var(--btn-ghost-bg);
   color: var(--text-main);
@@ -369,7 +340,6 @@ html, body {
   box-shadow: 0 0 6px var(--color-accent-emerald);
 }
 
-/* Refresh spin animation */
 .rotating svg {
   animation: spin 0.6s linear;
 }
@@ -379,7 +349,6 @@ html, body {
   to { transform: rotate(360deg); }
 }
 
-/* Input Shake Animation for Validation Errors */
 .shake {
   animation: shakeInput 0.45s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
 }
@@ -391,9 +360,6 @@ html, body {
   40%, 60% { transform: translate3d(5px, 0, 0); }
 }
 
-/* -----------------------------------------------------------------------------
-   4. BANNERS & NOTIFICATIONS
-   ----------------------------------------------------------------------------- */
 .api-key-banner {
   display: flex;
   align-items: center;
@@ -432,7 +398,6 @@ html, body {
   flex-shrink: 0;
 }
 
-/* Floating Alert Toast */
 .alert-toast {
   position: fixed;
   top: 1.5rem;
@@ -488,9 +453,6 @@ html, body {
   to { opacity: 1; transform: translateX(0); }
 }
 
-/* -----------------------------------------------------------------------------
-   5. SEARCH SECTION & CHIPS
-   ----------------------------------------------------------------------------- */
 .search-section {
   display: flex;
   flex-direction: column;
@@ -555,7 +517,6 @@ html, body {
   gap: 0.5rem;
 }
 
-/* Button Styles */
 .btn {
   display: inline-flex;
   align-items: center;
@@ -623,7 +584,6 @@ html, body {
   border-radius: 8px;
 }
 
-/* Loading button spinner */
 .btn-spinner {
   display: none;
   width: 14px;
@@ -642,7 +602,6 @@ html, body {
   opacity: 0.7;
 }
 
-/* Quick Chips Bars (Popular & Recent) */
 .popular-cities-bar,
 .recent-searches-bar {
   display: flex;
@@ -722,9 +681,6 @@ html, body {
   color: #ef4444;
 }
 
-/* -----------------------------------------------------------------------------
-   6. LOADING OVERLAY & SKELETON
-   ----------------------------------------------------------------------------- */
 .loading-overlay {
   display: flex;
   flex-direction: column;
@@ -750,9 +706,6 @@ html, body {
   font-weight: 500;
 }
 
-/* -----------------------------------------------------------------------------
-   7. WELCOME / EMPTY STATE
-   ----------------------------------------------------------------------------- */
 .welcome-section {
   display: flex;
   flex-direction: column;
@@ -806,9 +759,6 @@ html, body {
   font-size: 1rem;
 }
 
-/* -----------------------------------------------------------------------------
-   8. CURRENT WEATHER HERO CARD
-   ----------------------------------------------------------------------------- */
 .weather-dashboard {
   display: flex;
   flex-direction: column;
@@ -835,7 +785,6 @@ html, body {
   transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
 }
 
-/* Soft blue glow behind the weather icon */
 .current-weather-hero::before {
   content: '';
   position: absolute;
@@ -1057,9 +1006,6 @@ html, body {
   background: rgba(148, 163, 184, 0.18);
 }
 
-/* -----------------------------------------------------------------------------
-   9. WEATHER DETAILS SECTION (7 CARDS)
-   ----------------------------------------------------------------------------- */
 .weather-details-section {
   display: flex;
   flex-direction: column;
@@ -1137,7 +1083,6 @@ html, body {
   font-weight: 500;
 }
 
-/* Progress bar for clouds */
 .progress-track {
   width: 100%;
   height: 6px;
@@ -1154,9 +1099,6 @@ html, body {
   transition: width 0.4s ease;
 }
 
-/* -----------------------------------------------------------------------------
-   10. HOURLY FORECAST SECTION
-   ----------------------------------------------------------------------------- */
 .hourly-forecast-section {
   display: flex;
   flex-direction: column;
@@ -1278,9 +1220,6 @@ html, body {
   gap: 2px;
 }
 
-/* -----------------------------------------------------------------------------
-   11. 5-DAY EXTENDED FORECAST SECTION
-   ----------------------------------------------------------------------------- */
 .five-day-section {
   display: flex;
   flex-direction: column;
@@ -1378,9 +1317,6 @@ html, body {
   width: 32px;
 }
 
-/* -----------------------------------------------------------------------------
-   12. FOOTER
-   ----------------------------------------------------------------------------- */
 .app-footer {
   margin-top: auto;
   padding: 2rem 0 1rem 0;
@@ -1409,9 +1345,6 @@ html, body {
   opacity: 0.7;
 }
 
-/* -----------------------------------------------------------------------------
-   13. API KEY MODAL
-   ----------------------------------------------------------------------------- */
 .modal-backdrop {
   position: fixed;
   inset: 0;
@@ -1588,11 +1521,6 @@ html, body {
   border-top: 1px solid var(--card-border);
 }
 
-/* -----------------------------------------------------------------------------
-   14. RESPONSIVE DESIGN (BREAKPOINTS)
-   ----------------------------------------------------------------------------- */
-
-/* Tablet & Smaller Desktops (< 900px) */
 @media (max-width: 900px) {
   .current-weather-hero {
     padding: 1.35rem 1.5rem;
@@ -1607,7 +1535,6 @@ html, body {
   }
 }
 
-/* Mobile Devices (< 680px) */
 @media (max-width: 680px) {
   .app-layout {
     padding: 1rem 0.85rem 2.5rem 0.85rem;
@@ -1691,7 +1618,7 @@ html, body {
   }
 
   .daily-temp-bar-track {
-    display: none; /* Hide bar on ultra-small mobile to preserve readability */
+    display: none; 
   }
 
   .daily-cond-desc {
