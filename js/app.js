@@ -1,22 +1,3 @@
-/**
- * SkyCast - Main Application Module (js/app.js)
- * =============================================================================
- * Acts as the controller / orchestrator of the entire SkyCast application:
- * - Initializes application state (unit, theme, recent searches, API key check)
- * - Sets up DOM event listeners (Search submit, Enter key, Geolocation, Unit toggle,
- *   Theme toggle, Refresh, Recent search chips, API Key modal)
- * - Coordinates between API requests (api.js), storage (storage.js), and rendering (ui.js)
- * - Implements graceful error handling and loading indicators
- *
- * KEY JAVASCRIPT CONCEPTS PRACTICED:
- * 1. Asynchronous Programming: `async / await` and Promise handling
- * 2. Event Handling: `addEventListener` for `submit`, `click`, `input`, `keydown`
- * 3. Browser Geolocation API: `navigator.geolocation.getCurrentPosition()`
- * 4. State Management: Keeping track of `currentCity`, `currentUnit`, `currentTheme`
- * 5. Error Catching: Try / Catch blocks for graceful failure modes
- * 6. Code Architecture: Clean separation of concerns (Model-View-Controller pattern)
- */
-
 // Application State Object
 const AppState = {
   currentCity: '',
@@ -28,19 +9,6 @@ const AppState = {
   isLoading: false
 };
 
-/**
- * =============================================================================
- * CORE APPLICATION FUNCTIONS (As Required by Specification)
- * =============================================================================
- */
-
-/**
- * 1. searchWeather(city)
- * Main entry point for searching weather by city name.
- * Fetches current weather and 5-day forecast, updates UI, and stores search in history.
- *
- * @param {string} city - Name of city to search
- */
 async function searchWeather(city) {
   // Prevent duplicate concurrent searches
   if (AppState.isLoading) return;
@@ -62,11 +30,7 @@ async function searchWeather(city) {
   WeatherUI.clearError();
 
   try {
-    /**
-     * ASYNCHRONOUS API CALL:
-     * `WeatherAPI.searchWeather` returns a Promise that resolves with both
-     * current weather and 5-day forecast data concurrently via Promise.all.
-     */
+
     const { current, forecast } = await WeatherAPI.searchWeather(query, AppState.currentUnit);
 
     // Update application state
@@ -95,74 +59,30 @@ async function searchWeather(city) {
   }
 }
 
-/**
- * 2. fetchCurrentWeather(city)
- * Asynchronously retrieves current weather data for a city using the Fetch API.
- *
- * @param {string} city - City name
- * @returns {Promise<Object>} - Parsed weather JSON data
- */
 async function fetchCurrentWeather(city) {
   return await WeatherAPI.fetchCurrentWeather(city, AppState.currentUnit);
 }
 
-/**
- * 3. fetchForecast(city)
- * Asynchronously retrieves 5-day forecast data for a city using the Fetch API.
- *
- * @param {string} city - City name
- * @returns {Promise<Object>} - Parsed forecast JSON data
- */
 async function fetchForecast(city) {
   return await WeatherAPI.fetchForecast(city, AppState.currentUnit);
 }
 
-/**
- * 4. displayCurrentWeather(data)
- * Updates the hero current weather card in the DOM.
- *
- * @param {Object} data - Current weather API response
- */
 function displayCurrentWeather(data) {
   WeatherUI.displayCurrentWeather(data, AppState.currentUnit);
 }
 
-/**
- * 5. displayWeatherDetails(data)
- * Updates the 7 weather detail metric cards (humidity, wind, pressure, etc.).
- *
- * @param {Object} data - Current weather API response
- */
 function displayWeatherDetails(data) {
   WeatherUI.displayWeatherDetails(data, AppState.currentUnit);
 }
 
-/**
- * 6. displayHourlyForecast(data)
- * Renders the 24-hour horizontal forecast cards.
- *
- * @param {Object} data - Forecast API response
- */
 function displayHourlyForecast(data) {
   WeatherUI.displayHourlyForecast(data, AppState.currentUnit);
 }
 
-/**
- * 7. displayFiveDayForecast(data)
- * Renders the 5-day extended daily forecast summary.
- *
- * @param {Object} data - Forecast API response
- */
 function displayFiveDayForecast(data) {
   WeatherUI.displayFiveDayForecast(data, AppState.currentUnit);
 }
 
-/**
- * 8. saveRecentSearch(city)
- * Persists a newly searched city into localStorage and refreshes the recent chips UI.
- *
- * @param {string} city - Name of city to store
- */
 function saveRecentSearch(city) {
   const updatedSearches = WeatherStorage.saveRecentSearch(city);
   AppState.recentSearches = updatedSearches;
@@ -173,10 +93,6 @@ function saveRecentSearch(city) {
   );
 }
 
-/**
- * 9. loadRecentSearches()
- * Retrieves stored search history from localStorage and populates the chips UI.
- */
 function loadRecentSearches() {
   AppState.recentSearches = WeatherStorage.loadRecentSearches();
   WeatherUI.renderRecentSearches(
@@ -186,11 +102,6 @@ function loadRecentSearches() {
   );
 }
 
-/**
- * 10. toggleTemperatureUnit()
- * Toggles between Celsius ('metric') and Fahrenheit ('imperial').
- * Immediately re-renders or re-fetches the weather data with the new unit.
- */
 async function toggleTemperatureUnit() {
   const newUnit = AppState.currentUnit === 'metric' ? 'imperial' : 'metric';
   AppState.currentUnit = newUnit;
@@ -212,11 +123,6 @@ async function toggleTemperatureUnit() {
   }
 }
 
-/**
- * 11. getUserLocation()
- * Uses the HTML5 Geolocation API (`navigator.geolocation.getCurrentPosition`)
- * to detect the user's geographic coordinates and load local weather.
- */
 function getUserLocation() {
   if (!navigator.geolocation) {
     showError('Geolocation is not supported by your browser.');
@@ -255,12 +161,6 @@ function getUserLocation() {
   );
 }
 
-/**
- * Helper: Search weather by geographic coordinates
- *
- * @param {number} lat - Latitude
- * @param {number} lon - Longitude
- */
 async function searchWeatherByCoordinates(lat, lon) {
   if (AppState.isLoading) return;
   AppState.isLoading = true;
@@ -295,34 +195,18 @@ async function searchWeatherByCoordinates(lat, lon) {
   }
 }
 
-/**
- * 12. showLoading(message)
- * Shows the loading spinner and status message.
- */
 function showLoading(message) {
   WeatherUI.showLoading(message);
 }
 
-/**
- * 13. hideLoading()
- * Hides the loading spinner.
- */
 function hideLoading() {
   WeatherUI.hideLoading();
 }
 
-/**
- * 14. showError(message)
- * Displays an error notification toast.
- */
 function showError(message) {
   WeatherUI.showError(message);
 }
 
-/**
- * 15. toggleTheme()
- * Toggles between Dark Navy gradient and Light Sky themes.
- */
 function toggleTheme() {
   const newTheme = AppState.currentTheme === 'dark' ? 'light' : 'dark';
   AppState.currentTheme = newTheme;
@@ -334,15 +218,6 @@ function toggleTheme() {
   WeatherUI.updateThemeUI(newTheme);
 }
 
-/**
- * =============================================================================
- * EVENT HANDLERS & CALLBACKS
- * =============================================================================
- */
-
-/**
- * Callback when user clicks on a recent city chip
- */
 function handleSelectRecentCity(city) {
   if (WeatherUI.elements.cityInput) {
     WeatherUI.elements.cityInput.value = city;
@@ -350,9 +225,6 @@ function handleSelectRecentCity(city) {
   searchWeather(city);
 }
 
-/**
- * Callback when user deletes a single recent search chip
- */
 function handleRemoveRecentCity(city) {
   const updated = WeatherStorage.removeRecentSearch(city);
   AppState.recentSearches = updated;
@@ -363,9 +235,6 @@ function handleRemoveRecentCity(city) {
   );
 }
 
-/**
- * Refresh weather for currently active city
- */
 async function refreshWeatherData() {
   if (WeatherUI.elements.refreshBtn) {
     WeatherUI.elements.refreshBtn.classList.add('rotating');
@@ -391,9 +260,6 @@ async function refreshWeatherData() {
   }
 }
 
-/**
- * Attach all DOM event listeners
- */
 function setupEventListeners() {
   const { elements } = WeatherUI;
 
@@ -612,11 +478,6 @@ function setupEventListeners() {
   }
 }
 
-/**
- * =============================================================================
- * APPLICATION INITIALIZATION
- * =============================================================================
- */
 async function initApp() {
   console.log('Initializing SkyCast Application...');
 
