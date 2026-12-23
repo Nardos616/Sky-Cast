@@ -1,20 +1,3 @@
-/**
- * SkyCast - Storage Module (js/storage.js)
- * =============================================================================
- * Handles all browser Local Storage interactions:
- * - Persisting recently searched cities
- * - Saving temperature unit preferences (°C / °F)
- * - Saving UI theme preferences (Dark / Light)
- * - Optionally saving user-provided API key from the in-app settings
- *
- * KEY JAVASCRIPT CONCEPTS PRACTICED:
- * 1. Web Storage API: `localStorage.getItem()` & `localStorage.setItem()`
- * 2. Serialization: Converting JS objects/arrays to strings via `JSON.stringify()`
- * 3. Deserialization: Parsing stored JSON strings back to JS objects via `JSON.parse()`
- * 4. Error Handling: `try...catch` blocks to protect against disabled storage or private modes
- * 5. Array Methods: `.filter()`, `.slice()`, `.unshift()` for list management
- */
-
 const WeatherStorage = {
   // Storage keys (constants to prevent typos)
   KEYS: {
@@ -28,11 +11,6 @@ const WeatherStorage = {
   // Maximum number of recent cities to remember
   MAX_RECENT_SEARCHES: 6,
 
-  /**
-   * Save a newly searched city name to localStorage
-   * @param {string} city - Name of the city to store
-   * @returns {Array<string>} - Updated array of recent city names
-   */
   saveRecentSearch(city) {
     if (!city || typeof city !== 'string') return this.loadRecentSearches();
 
@@ -64,10 +42,6 @@ const WeatherStorage = {
     }
   },
 
-  /**
-   * Retrieve the list of recently searched cities
-   * @returns {Array<string>} - Array of city names (or empty array on error)
-   */
   loadRecentSearches() {
     try {
       const data = localStorage.getItem(this.KEYS.RECENT_SEARCHES);
@@ -79,11 +53,6 @@ const WeatherStorage = {
     }
   },
 
-  /**
-   * Remove a specific city from recent searches
-   * @param {string} city - The city to delete
-   * @returns {Array<string>} - Updated list of recent cities
-   */
   removeRecentSearch(city) {
     try {
       const existing = this.loadRecentSearches();
@@ -98,9 +67,6 @@ const WeatherStorage = {
     }
   },
 
-  /**
-   * Clear all recent searches from localStorage
-   */
   clearRecentSearches() {
     try {
       localStorage.removeItem(this.KEYS.RECENT_SEARCHES);
@@ -109,10 +75,6 @@ const WeatherStorage = {
     }
   },
 
-  /**
-   * Save temperature unit preference ('metric' for °C or 'imperial' for °F)
-   * @param {string} unit - 'metric' | 'imperial'
-   */
   saveUnit(unit) {
     try {
       localStorage.setItem(this.KEYS.TEMP_UNIT, unit);
@@ -121,11 +83,6 @@ const WeatherStorage = {
     }
   },
 
-  /**
-   * Load saved temperature unit preference
-   * @param {string} defaultUnit - Fallback default unit if not previously saved
-   * @returns {string} - 'metric' or 'imperial'
-   */
   loadUnit(defaultUnit = 'metric') {
     try {
       const savedUnit = localStorage.getItem(this.KEYS.TEMP_UNIT);
@@ -135,10 +92,6 @@ const WeatherStorage = {
     }
   },
 
-  /**
-   * Save theme preference ('dark' | 'light')
-   * @param {string} theme - 'dark' or 'light'
-   */
   saveTheme(theme) {
     try {
       localStorage.setItem(this.KEYS.THEME, theme);
@@ -147,11 +100,6 @@ const WeatherStorage = {
     }
   },
 
-  /**
-   * Load saved theme preference
-   * @param {string} defaultTheme - Fallback default theme
-   * @returns {string} - 'dark' or 'light'
-   */
   loadTheme(defaultTheme = 'dark') {
     try {
       const savedTheme = localStorage.getItem(this.KEYS.THEME);
@@ -161,10 +109,6 @@ const WeatherStorage = {
     }
   },
 
-  /**
-   * Save custom OpenWeatherMap API key entered by user in the UI
-   * @param {string} apiKey - 32-character API key
-   */
   saveCustomApiKey(apiKey) {
     try {
       if (apiKey && apiKey.trim()) {
@@ -177,10 +121,6 @@ const WeatherStorage = {
     }
   },
 
-  /**
-   * Load custom OpenWeatherMap API key from localStorage
-   * @returns {string|null}
-   */
   loadCustomApiKey() {
     try {
       return localStorage.getItem(this.KEYS.CUSTOM_API_KEY) || null;
@@ -189,10 +129,6 @@ const WeatherStorage = {
     }
   },
 
-  /**
-   * Save active weather API provider ('auto', 'openmeteo', 'openweathermap')
-   * @param {string} provider
-   */
   saveProvider(provider = 'auto') {
     try {
       localStorage.setItem(this.KEYS.PROVIDER, provider);
@@ -201,10 +137,6 @@ const WeatherStorage = {
     }
   },
 
-  /**
-   * Load saved weather API provider
-   * @returns {string} - 'auto', 'openmeteo', or 'openweathermap'
-   */
   loadProvider() {
     try {
       return localStorage.getItem(this.KEYS.PROVIDER) || 'auto';
