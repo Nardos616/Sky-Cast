@@ -1,13 +1,3 @@
-/**
- * SkyCast - Active Application Configuration (config.js)
- * -----------------------------------------------------------------------------
- * Paste your real OpenWeatherMap API key below or configure it directly
- * through the SkyCast UI settings in your browser!
- *
- * Free OpenWeatherMap key registration:
- * https://home.openweathermap.org/users/sign_up
- */
-
 const CONFIG = {
   // Enter your OpenWeatherMap 32-character API key between the quotes below:
   API_KEY: '',
