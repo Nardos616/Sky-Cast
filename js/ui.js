@@ -64,7 +64,8 @@ const WeatherUI = {
     scrollLeftHourlyBtn: document.getElementById('scrollLeftHourlyBtn'),
     scrollRightHourlyBtn: document.getElementById('scrollRightHourlyBtn'),
 
-    // 5-Day Forecast
+    // 5-Day / 7-Day Forecast
+    weeklyForecastTitle: document.getElementById('weeklyForecastTitle'),
     fiveDayList: document.getElementById('fiveDayList'),
 
     // API Key Modal
@@ -349,9 +350,9 @@ const WeatherUI = {
         }
       }
 
-      // Create hourly card element
+      // Create hourly card element and highlight current hour
       const card = document.createElement('div');
-      card.className = 'hourly-card glass-card';
+      card.className = index === 0 ? 'hourly-card glass-card is-current' : 'hourly-card glass-card';
       card.innerHTML = `
         <span class="hourly-time">${timeLabel}</span>
         <img class="hourly-icon" src="${iconSrc}" alt="${weather.description || 'Forecast'}" loading="lazy" />
@@ -385,100 +386,107 @@ const WeatherUI = {
   },
 
   displayFiveDayForecast(forecastData, unit = 'metric') {
-    if (!forecastData || !forecastData.list) return;
+    if (!forecastData) return;
 
     const unitSymbol = unit === 'imperial' ? '°F' : '°C';
     const cityOffset = forecastData.city?.timezone || 0;
+    const todayKey = new Date(Date.now() + cityOffset * 1000).toISOString().split('T')[0];
+    const tomorrowKey = new Date(Date.now() + 86400000 + cityOffset * 1000).toISOString().split('T')[0];
 
-    const daysMap = new Map();
-
-    forecastData.list.forEach(item => {
-      const cityDate = new Date((item.dt + cityOffset) * 1000);
-      const dayKey = cityDate.toISOString().split('T')[0];
-
-      if (!daysMap.has(dayKey)) {
-        daysMap.set(dayKey, []);
-      }
-      daysMap.get(dayKey).push({ ...item, cityDate });
-    });
-
-    // Skip today if incomplete, take the next 5 full/upcoming days
-    const dailyEntries = Array.from(daysMap.entries()).slice(0, 5);
-
-    // Find the global min and max temperature across the 5 days to scale the temperature range bar
-    let globalMin = Infinity;
-    let globalMax = -Infinity;
-
-    dailyEntries.forEach(([_, items]) => {
-      items.forEach(it => {
-        if (it.main.temp_min < globalMin) globalMin = it.main.temp_min;
-        if (it.main.temp_max > globalMax) globalMax = it.main.temp_max;
+    // Normalize either Open-Meteo 7-day daily data or OpenWeatherMap 5-day 3-hour list
+    let dailyRows = [];
+    if (Array.isArray(forecastData.daily) && forecastData.daily.length > 0) {
+      dailyRows = forecastData.daily.slice(0, 7).map(day => {
+        const cityDate = new Date((day.dt + cityOffset) * 1000);
+        const weather = day.weather?.[0] || {};
+        return {
+          dayKey: day.dateKey || cityDate.toISOString().split('T')[0],
+          cityDate,
+          minTemp: Math.round(day.temp_min),
+          maxTemp: Math.round(day.temp_max),
+          weather
+        };
       });
-    });
+    } else if (Array.isArray(forecastData.list)) {
+      const daysMap = new Map();
+      forecastData.list.forEach(item => {
+        const cityDate = new Date((item.dt + cityOffset) * 1000);
+        const dayKey = cityDate.toISOString().split('T')[0];
+        if (!daysMap.has(dayKey)) daysMap.set(dayKey, []);
+        daysMap.get(dayKey).push({ ...item, cityDate });
+      });
 
+      dailyRows = Array.from(daysMap.entries()).slice(0, 5).map(([dayKey, items]) => {
+        const middayItem = items.find(i => {
+          const hour = i.cityDate.getUTCHours();
+          return hour >= 11 && hour <= 15;
+        }) || items[Math.floor(items.length / 2)];
+        return {
+          dayKey,
+          cityDate: middayItem.cityDate,
+          minTemp: Math.round(Math.min(...items.map(i => i.main.temp_min))),
+          maxTemp: Math.round(Math.max(...items.map(i => i.main.temp_max))),
+          weather: middayItem.weather?.[0] || {}
+        };
+      });
+    }
+
+    if (dailyRows.length === 0) return;
+
+    // Update heading to reflect the real number of forecast days returned
+    if (this.elements.weeklyForecastTitle) {
+      this.elements.weeklyForecastTitle.textContent =
+        dailyRows.length >= 7 ? '7-Day Forecast' : `${dailyRows.length}-Day Forecast`;
+    }
+
+    // Scale temperature range bar across the full forecast span
+    const globalMin = Math.min(...dailyRows.map(d => d.minTemp));
+    const globalMax = Math.max(...dailyRows.map(d => d.maxTemp));
     const tempSpan = Math.max(1, globalMax - globalMin);
 
-    // Clear previous items
     this.elements.fiveDayList.innerHTML = '';
 
-    dailyEntries.forEach(([dayKey, items], index) => {
-      // 1. Calculate daily min and max
-      const minTemp = Math.round(Math.min(...items.map(i => i.main.temp_min)));
-      const maxTemp = Math.round(Math.max(...items.map(i => i.main.temp_max)));
-
-      // 2. Select midday representation (closest to 12:00 or 15:00 UTC for this day)
-      const middayItem = items.find(i => {
-        const hour = i.cityDate.getUTCHours();
-        return hour >= 11 && hour <= 15;
-      }) || items[Math.floor(items.length / 2)];
-
-      const weather = middayItem.weather && middayItem.weather[0] ? middayItem.weather[0] : {};
-      const iconSrc = this.getWeatherIconSvg(weather.icon, weather.main);
-
-      // 3. Format day label: "Today", "Tomorrow", or day of week
-      const todayKey = new Date(Date.now() + cityOffset * 1000).toISOString().split('T')[0];
-      const tomorrowKey = new Date(Date.now() + 86400000 + cityOffset * 1000).toISOString().split('T')[0];
+    dailyRows.forEach(day => {
+      const iconSrc = this.getWeatherIconSvg(day.weather.icon, day.weather.main);
 
       let dayName = '';
-      if (dayKey === todayKey) {
+      if (day.dayKey === todayKey) {
         dayName = 'Today';
-      } else if (dayKey === tomorrowKey) {
+      } else if (day.dayKey === tomorrowKey) {
         dayName = 'Tomorrow';
       } else {
-        dayName = middayItem.cityDate.toLocaleDateString('en-US', {
+        dayName = day.cityDate.toLocaleDateString('en-US', {
           timeZone: 'UTC',
           weekday: 'short'
         });
       }
 
-      const dateLabel = middayItem.cityDate.toLocaleDateString('en-US', {
+      const dateLabel = day.cityDate.toLocaleDateString('en-US', {
         timeZone: 'UTC',
         month: 'short',
         day: 'numeric'
       });
 
-      // 4. Calculate range bar percentages for Apple-style visual gradient temp bar
-      const barLeft = Math.max(0, Math.min(85, Math.round(((minTemp - globalMin) / tempSpan) * 100)));
-      const barWidth = Math.max(12, Math.min(100 - barLeft, Math.round(((maxTemp - minTemp) / tempSpan) * 100)));
+      const barLeft = Math.max(0, Math.min(85, Math.round(((day.minTemp - globalMin) / tempSpan) * 100)));
+      const barWidth = Math.max(12, Math.min(100 - barLeft, Math.round(((day.maxTemp - day.minTemp) / tempSpan) * 100)));
 
-      // 5. Construct the daily forecast row
       const row = document.createElement('div');
-      row.className = 'daily-forecast-row glass-card';
+      row.className = day.dayKey === todayKey ? 'daily-forecast-row glass-card is-today' : 'daily-forecast-row glass-card';
       row.innerHTML = `
         <div class="daily-col-day">
           <span class="daily-day-name">${dayName}</span>
           <span class="daily-date-label">${dateLabel}</span>
         </div>
         <div class="daily-col-cond">
-          <img class="daily-icon" src="${iconSrc}" alt="${weather.description || 'Daily icon'}" loading="lazy" />
-          <span class="daily-cond-desc">${weather.main}</span>
+          <img class="daily-icon" src="${iconSrc}" alt="${day.weather.description || 'Daily icon'}" loading="lazy" />
+          <span class="daily-cond-desc">${day.weather.main || 'Clear'}</span>
         </div>
         <div class="daily-col-temps">
-          <span class="daily-temp-min">${minTemp}${unitSymbol}</span>
+          <span class="daily-temp-min">${day.minTemp}${unitSymbol}</span>
           <div class="daily-temp-bar-track">
             <div class="daily-temp-bar-fill" style="margin-left: ${barLeft}%; width: ${barWidth}%;"></div>
           </div>
-          <span class="daily-temp-max">${maxTemp}${unitSymbol}</span>
+          <span class="daily-temp-max">${day.maxTemp}${unitSymbol}</span>
         </div>
       `;
 
@@ -527,6 +535,12 @@ const WeatherUI = {
       this.elements.loadingMessage.textContent = message;
       this.elements.loadingOverlay.classList.remove('hidden');
     }
+    if (this.elements.searchForm) {
+      this.elements.searchForm.setAttribute('aria-busy', 'true');
+    }
+    if (this.elements.cityInput) this.elements.cityInput.disabled = true;
+    if (this.elements.locateBtn) this.elements.locateBtn.disabled = true;
+    if (this.elements.refreshBtn) this.elements.refreshBtn.disabled = true;
     if (this.elements.searchBtn) {
       this.elements.searchBtn.classList.add('loading');
       this.elements.searchBtn.disabled = true;
@@ -537,16 +551,37 @@ const WeatherUI = {
     if (this.elements.loadingOverlay) {
       this.elements.loadingOverlay.classList.add('hidden');
     }
+    if (this.elements.searchForm) {
+      this.elements.searchForm.removeAttribute('aria-busy');
+    }
+    if (this.elements.cityInput) this.elements.cityInput.disabled = false;
+    if (this.elements.locateBtn) this.elements.locateBtn.disabled = false;
+    if (this.elements.refreshBtn) this.elements.refreshBtn.disabled = false;
     if (this.elements.searchBtn) {
       this.elements.searchBtn.classList.remove('loading');
       this.elements.searchBtn.disabled = false;
     }
   },
 
+  formatErrorMessage(message) {
+    const raw = String(message || '').trim();
+    const lower = raw.toLowerCase();
+    if (!raw) return 'Something went wrong while fetching weather data. Please try again.';
+    if (lower.includes('not found')) return `${raw} Try entering a nearby major city or checking the spelling.`;
+    if (lower.includes('geocoding service unavailable')) return 'City lookup service is temporarily unavailable. Please try again shortly.';
+    if (lower.includes('failed to fetch') || lower.includes('network') || lower.includes('internet')) {
+      return 'Connection lost. Check your internet connection and try again.';
+    }
+    if (lower.includes('rate limit') || lower.includes('429')) {
+      return 'Too many requests in a short time. Please wait a few seconds and retry.';
+    }
+    return raw;
+  },
+
   showError(message) {
     if (!this.elements.alertToast || !this.elements.alertMessage) return;
 
-    this.elements.alertMessage.textContent = message;
+    this.elements.alertMessage.textContent = this.formatErrorMessage(message);
     this.elements.alertToast.classList.remove('hidden');
 
     // Auto-dismiss alert after 6.5 seconds
