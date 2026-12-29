@@ -275,12 +275,29 @@ const WeatherAPI = {
           }
         }
 
+        // Build real 7-day summary list from Open-Meteo daily forecast
+        const dailyList = [];
+        if (daily && daily.time) {
+          for (let i = 0; i < Math.min(7, daily.time.length); i++) {
+            const dt = Math.floor(new Date(`${daily.time[i]}T12:00:00Z`).getTime() / 1000);
+            const w = this.mapWmoToWeather(daily.weather_code?.[i], 1);
+            dailyList.push({
+              dt,
+              dateKey: daily.time[i],
+              temp_min: daily.temperature_2m_min?.[i] ?? curr.temperature_2m,
+              temp_max: daily.temperature_2m_max?.[i] ?? curr.temperature_2m,
+              weather: [w]
+            });
+          }
+        }
+
         const forecastData = {
           city: {
             name: cityName,
             timezone: timezoneOffset
           },
-          list: forecastList
+          list: forecastList,
+          daily: dailyList
         };
 
         return { current: currentData, forecast: forecastData };
