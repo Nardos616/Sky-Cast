@@ -124,6 +124,7 @@ async function toggleTemperatureUnit() {
 }
 
 function getUserLocation() {
+  if (AppState.isLoading) return;
   if (!navigator.geolocation) {
     showError('Geolocation is not supported by your browser.');
     return;
@@ -219,8 +220,12 @@ function toggleTheme() {
 }
 
 function handleSelectRecentCity(city) {
+  if (AppState.isLoading) return;
   if (WeatherUI.elements.cityInput) {
     WeatherUI.elements.cityInput.value = city;
+  }
+  if (WeatherUI.elements.clearInputBtn) {
+    WeatherUI.elements.clearInputBtn.classList.toggle('hidden', !city);
   }
   searchWeather(city);
 }
@@ -236,6 +241,7 @@ function handleRemoveRecentCity(city) {
 }
 
 async function refreshWeatherData() {
+  if (AppState.isLoading) return;
   if (WeatherUI.elements.refreshBtn) {
     WeatherUI.elements.refreshBtn.classList.add('rotating');
   }
@@ -331,11 +337,15 @@ function setupEventListeners() {
   // 8. Popular Cities shortcut chips
   if (elements.popularChipsList) {
     elements.popularChipsList.addEventListener('click', (e) => {
+      if (AppState.isLoading) return;
       const button = e.target.closest('.popular-city-btn');
       if (button && button.dataset.city) {
         const city = button.dataset.city;
         if (elements.cityInput) {
           elements.cityInput.value = city;
+        }
+        if (elements.clearInputBtn) {
+          elements.clearInputBtn.classList.remove('hidden');
         }
         searchWeather(city);
       }
